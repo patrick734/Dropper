@@ -1,0 +1,12 @@
+{
+  "chainId": 99901,
+  "deployBlock": 14703094,
+  "owner": "0x3CC91A1b545ad509f7Ab1B4afB3BCa3b61379D30",
+  "treasury": "0x3CC91A1b545ad509f7Ab1B4afB3BCa3b61379D30",
+  "DropFeeVault": "0x0f3E943B17084FdDB666d11d9b91506a7Bec6F28",
+  "DropMultisender": "0xd83831a7d9Be57B4FAB7d41618B4aB3FfDcAb584",
+  "DropFactory": "0x07f3f8Ea6a69bf4fd3B41B7f733F2F55d42DD5B1",
+  "MerkleDropImplementation": "0x4498D4A807258dbAA7852741e4A017a9b6a13d83",
+  "multisendFee": "20000000000000000",
+  "dropFee": "100000000000000000"
+}

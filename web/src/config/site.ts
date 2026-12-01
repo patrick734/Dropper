@@ -12,11 +12,11 @@ export const SITE = {
 
   /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not deployed yet. */
   addresses: {
-    multisender: "" as `0x${string}` | "",
-    factory: "" as `0x${string}` | "",
-    feeVault: "" as `0x${string}` | "",
+    multisender: "0xd83831a7d9Be57B4FAB7d41618B4aB3FfDcAb584" as `0x${string}` | "",
+    factory: "0x07f3f8Ea6a69bf4fd3B41B7f733F2F55d42DD5B1" as `0x${string}` | "",
+    feeVault: "0x0f3E943B17084FdDB666d11d9b91506a7Bec6F28" as `0x${string}` | "",
     /** Block the contracts were deployed at, so the recent-drops feed doesn't scan the whole chain. */
-    deployBlock: 0,
+    deployBlock: 14703094,
     /** The $DROP token, once launched on Montra. */
     token: "" as `0x${string}` | "",
   },

@@ -1,0 +1,74 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from "viem";
+import { useAccount, useConnect, useSwitchChain } from "wagmi";
+import { ELYSIUM } from "@/config/site";
+import type { DropInfo } from "./types";
+
+export function useDrops() {
+  return useQuery<DropInfo[]>({
+    queryKey: ["drops"],
+    queryFn: async () => {
+      const r = await fetch("/api/drops", { cache: "no-store" });
+      if (!r.ok) throw new Error("drops");
+      return r.json();
+    },
+    refetchInterval: 30_000,
+  });
+}
+
+/** A clock that ticks every second, for countdowns. */
+export function useNow() {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+/** Connected, and on Elysium: connects or switches (adding the network to the wallet if needed) first. */
+export function useReadyWallet() {
+  const { address, isConnected, chainId } = useAccount();
+  const { connectAsync, connectors } = useConnect();
+  const { switchChainAsync } = useSwitchChain();
+  const onElysium = chainId === ELYSIUM.id;
+  const ensure = async () => {
+    if (!isConnected) {
+      const c = connectors[0];
+      if (!c) throw new Error("No browser wallet found. Install MetaMask, Rabby or OKX Wallet.");
+      await connectAsync({ connector: c, chainId: ELYSIUM.id });
+    }
+    if (chainId !== ELYSIUM.id) await switchChainAsync({ chainId: ELYSIUM.id });
+  };
+  return { address, isConnected, onElysium, ensure };
+}
+
+const FRIENDLY: Record<string, string> = {
+  WrongValue: "The HYPE sent didn't match the total plus the fee. Refresh and try again.",
+  TooMany: "Too many recipients in one transaction.",
+  LengthMismatch: "The list and amounts don't line up.",
+  TransferFailed: "One recipient couldn't receive the payment, so nothing was sent.",
+  BadDrop: "Check the list, the total and the claim period (1 to 730 days).",
+  ShortTransfer: "The token arrived short (a fee-on-transfer token?). Nothing was created.",
+  AlreadyClaimed: "This allocation has already been claimed.",
+  InvalidProof: "That claim doesn't match the drop's list.",
+  Expired: "The claim period has ended.",
+  NotYet: "The claim period hasn't ended yet.",
+  NotCreator: "Only the drop's creator can take back what's left.",
+};
+
+/** Turns wallet and contract errors into a sentence a holder can act on. */
+export function explain(e: unknown): string {
+  if (e instanceof BaseError) {
+    if (e.walk((x) => x instanceof UserRejectedRequestError)) return "You cancelled it in your wallet.";
+    const revert = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
+    const name = revert?.data?.errorName;
+    if (name && FRIENDLY[name]) return FRIENDLY[name];
+    if (/insufficient funds/i.test(e.message)) return "Not enough HYPE in your wallet for gas.";
+    return e.shortMessage || e.message;
+  }
+  return e instanceof Error ? e.message : "Something went wrong.";
+}

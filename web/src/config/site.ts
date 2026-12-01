@@ -18,7 +18,7 @@ export const SITE = {
     /** Block the contracts were deployed at, so the recent-drops feed doesn't scan the whole chain. */
     deployBlock: 14703094,
     /** The $DROP token, once launched on Montra. */
-    token: "" as `0x${string}` | "",
+    token: "0x4273fce3175694f7a78f9245893dcb8e159353fa" as `0x${string}` | "",
   },
 
   /** Recipients per multisend transaction (the contract allows up to 500). */

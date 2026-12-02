@@ -8,7 +8,7 @@ import { chunk, useAsset } from "@/lib/asset";
 import { erc20Abi, multisenderAbi } from "@/lib/abis";
 import { explorerTx } from "@/lib/chain";
 import { amount } from "@/lib/format";
-import { explain, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useReadyWallet } from "@/lib/hooks";
 import { parseList } from "@/lib/merkle";
 import { AssetField, ListField, Problems } from "./asset-field";
 import { Section, Stat } from "./ui";
@@ -55,7 +55,7 @@ export function Multisend() {
           setBusy(`Approve ${asset.symbol} in your wallet…`);
           const h = await writeContractAsync({ address: asset.token, abi: erc20Abi, functionName: "approve", args: [ms.address, left], chainId: ELYSIUM.id });
           setBusy("Approving…");
-          await pc!.waitForTransactionReceipt({ hash: h });
+          await confirmed(pc!, h);
         }
       }
       const sent = [...done];
@@ -69,7 +69,7 @@ export function Multisend() {
           ? await writeContractAsync({ ...ms, functionName: "sendHype", args: [to, amounts], value: sum + fee })
           : await writeContractAsync({ ...ms, functionName: "sendToken", args: [asset.token, to, amounts], value: fee });
         setBusy(`Transaction ${i + 1} of ${batches.length}: sending…`);
-        const r = await pc!.waitForTransactionReceipt({ hash });
+        const r = await confirmed(pc!, hash);
         if (r.status !== "success") throw new Error(`Transaction ${i + 1} failed. Nothing in it was sent.`);
         sent.push(hash);
         setDone([...sent]);

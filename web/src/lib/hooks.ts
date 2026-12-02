@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from "viem";
+import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, type TransactionReceipt } from "viem";
 import { useAccount, useConnect, useSwitchChain } from "wagmi";
 import { ELYSIUM } from "@/config/site";
 import type { DropInfo } from "./types";
@@ -71,4 +71,14 @@ export function explain(e: unknown): string {
     return e.shortMessage || e.message;
   }
   return e instanceof Error ? e.message : "Something went wrong.";
+}
+
+/**
+ * Waits for a transaction and throws if it reverted. (Waiting alone resolves for a reverted transaction too, which
+ * would let the site report success for something that didn't happen.)
+ */
+export async function confirmed(pc: { waitForTransactionReceipt: (a: { hash: `0x${string}` }) => Promise<TransactionReceipt> }, hash: `0x${string}`) {
+  const r = await pc.waitForTransactionReceipt({ hash });
+  if (r.status !== "success") throw new Error("The transaction failed on-chain, so nothing changed. Refresh and check the details, then try again.");
+  return r;
 }

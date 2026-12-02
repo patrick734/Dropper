@@ -9,7 +9,7 @@ import { useAsset } from "@/lib/asset";
 import { erc20Abi, factoryAbi } from "@/lib/abis";
 import { explorerTx } from "@/lib/chain";
 import { amount } from "@/lib/format";
-import { explain, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useReadyWallet } from "@/lib/hooks";
 import { parseList, proof, root, type Entry } from "@/lib/merkle";
 import { AssetField, ListField, Problems } from "./asset-field";
 import { Section, Stat } from "./ui";
@@ -79,7 +79,7 @@ export function Airdrop() {
           setBusy(`Approve ${asset.symbol} in your wallet…`);
           const h = await writeContractAsync({ address: asset.token, abi: erc20Abi, functionName: "approve", args: [fc.address, total], chainId: ELYSIUM.id });
           setBusy("Approving…");
-          await pc!.waitForTransactionReceipt({ hash: h });
+          await confirmed(pc!, h);
         }
       }
       setBusy("Create the drop: confirm in wallet…");
@@ -90,7 +90,7 @@ export function Airdrop() {
         value: asset.isHype ? total + fee : fee,
       });
       setBusy("Creating…");
-      const receipt = await pc!.waitForTransactionReceipt({ hash });
+      const receipt = await confirmed(pc!, hash);
       const ev = parseEventLogs({ abi: factoryAbi, logs: receipt.logs, eventName: "DropCreated" })[0];
       if (!ev) throw new Error("The drop wasn't created.");
       const drop = ev.args.drop;

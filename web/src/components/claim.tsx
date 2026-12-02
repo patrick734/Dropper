@@ -9,7 +9,7 @@ import { dropAbi, erc20Abi } from "@/lib/abis";
 import { HYPE } from "@/lib/asset";
 import { explorerAddress, explorerTx } from "@/lib/chain";
 import { amount, short } from "@/lib/format";
-import { explain, useNow, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useNow, useReadyWallet } from "@/lib/hooks";
 import type { ClaimInfo } from "@/lib/types";
 import { Stat } from "./ui";
 
@@ -86,7 +86,7 @@ export function ClaimView({ drop }: { drop: Address }) {
       setBusy(`${label}: confirm in wallet…`);
       const hash = await write();
       setBusy(`${label}…`);
-      await pc!.waitForTransactionReceipt({ hash });
+      await confirmed(pc!, hash);
       setMsg({ text: done, tx: hash });
       await Promise.all([info.refetch(), claim.refetch(), qc.invalidateQueries({ queryKey: ["drops"] })]);
     } catch (e) {
